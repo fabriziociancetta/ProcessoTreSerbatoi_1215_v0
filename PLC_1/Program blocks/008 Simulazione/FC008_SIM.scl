@@ -1,0 +1,141 @@
+﻿FUNCTION "FC008_SIM" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      DeltaPortataPompaP1 : Real;   // DeltaPortataPompaP1
+      DeltaPortataPompaP2 : Real;   // DeltaPortataPompaP2
+      DeltaPortataPompaP3 : Real;   // DeltaPortataPompaP3
+      DeltaPortataPompaP4 : Real;   // DeltaPortataPompaP4
+      DeltaPortataPompaP5 : Real;   // DeltaPortataPompaP5
+      DeltaRampaRiscaldatore : Real;   // DeltaRampaRiscaldatore
+      DeltaRampaRaffreddamento : Real;   // DeltaRampaRaffreddamento
+   END_VAR
+
+   VAR CONSTANT 
+      "DT" : Real := 0.05;   // Interrupt Period (s)
+   END_VAR
+
+
+BEGIN
+	// VER 1.0
+	// 
+	
+	IF "DB008_SIM".cmd_Simulazione THEN
+	    // Gestione della simulazione dei guasti indotti o meno per i teleruttori
+	    // 
+	    
+	    "DB001_Configurazione_In".In_Feedback_Teleruttore_Pompa_P1 := "DB002_Configurazione_Out".Out_Teleruttore_Pompa_P1 AND (NOT"DB008_SIM".sim_Guasto_pompa_P1);
+	    "DB001_Configurazione_In".In_Feedback_Teleruttore_Pompa_P2 := "DB002_Configurazione_Out".Out_Teleruttore_Pompa_P2 AND (NOT"DB008_SIM".sim_Guasto_pompa_P2);
+	    "DB001_Configurazione_In".In_Feedback_Teleruttore_Pompa_P3 := "DB002_Configurazione_Out".Out_Teleruttore_Pompa_P3 AND (NOT "DB008_SIM".sim_Guasto_pompa_P3);
+	    "DB001_Configurazione_In".In_Feedback_Teleruttore_Pompa_P4 := "DB002_Configurazione_Out".Out_Teleruttore_Pompa_P4 AND (NOT "DB008_SIM".sim_Guasto_pompa_P4);
+	    "DB001_Configurazione_In".In_Feedback_Teleruttore_Pompa_P5 := "DB002_Configurazione_Out".Out_Teleruttore_Pompa_P5 AND (NOT "DB008_SIM".sim_Guasto_pompa_P5);
+	    
+	    "DB001_Configurazione_In".In_Feedback_Teleruttore_Riscaldatore := "DB002_Configurazione_Out".Out_Teleruttore_Riscaldatore AND (NOT "DB008_SIM".sim_Guasto_riscaldatore);
+	    "DB001_Configurazione_In".In_Feedback_Teleruttore_Mixer := "DB002_Configurazione_Out".Out_Teleruttore_Mixer AND (NOT "DB008_SIM".sim_Guasto_mixer);
+	    
+	    // Simulazione del processo
+	    // 
+	    
+	    // FASE 1. Inizializzazione della variabili del processo
+	    #DeltaPortataPompaP1 := "DB008_SIM".sim_Portata_pompa_P1 * #DT;
+	    #DeltaPortataPompaP2 := "DB008_SIM".sim_Portata_pompa_P2 * #DT;
+	    #DeltaPortataPompaP3 := "DB008_SIM".sim_Portata_pompa_P3 * #DT;
+	    #DeltaPortataPompaP4 := "DB008_SIM".sim_Portata_pompa_P4 * #DT;
+	    #DeltaPortataPompaP5 := "DB008_SIM".sim_Portata_pompa_P5 * #DT;
+	    #DeltaRampaRiscaldatore := "DB008_SIM".sim_Rampa_Riscaldatore * #DT;
+	    #DeltaRampaRaffreddamento := "DB008_SIM".sim_Rampa_Raffreddamento * #DT;
+	    
+	    // FASE 2. In funzione dello stato della pompa si aggiorna lo stato dei relativi serbatoi
+	    // Pompa P1
+	    IF "DB002_Configurazione_Out".Out_Teleruttore_Pompa_P1 THEN
+	        "DB001_Configurazione_In".In_AI_Indicatore_LivelloS1 := "DB001_Configurazione_In".In_AI_Indicatore_LivelloS1 + #DeltaPortataPompaP1;
+	        IF ("DB001_Configurazione_In".In_AI_Indicatore_LivelloS1 >= 400.0) THEN
+	            "DB001_Configurazione_In".In_AI_Indicatore_LivelloS1 := 400.0;
+	        END_IF;
+	        
+	    END_IF;
+	    
+	    // Pompa P2
+	    IF "DB002_Configurazione_Out".Out_Teleruttore_Pompa_P2 THEN
+	        "DB001_Configurazione_In".In_AI_Indicatore_LivelloS2 := "DB001_Configurazione_In".In_AI_Indicatore_LivelloS2 + #DeltaPortataPompaP2;
+	        IF ("DB001_Configurazione_In".In_AI_Indicatore_LivelloS2 >= 400.0) THEN
+	            "DB001_Configurazione_In".In_AI_Indicatore_LivelloS2 := 400.0;
+	        END_IF;
+	    END_IF;
+	    
+	    // Pompa P3
+	    IF "DB002_Configurazione_Out".Out_Teleruttore_Pompa_P3 THEN
+	        
+	        "DB001_Configurazione_In".In_AI_Indicatore_LivelloS1 := "DB001_Configurazione_In".In_AI_Indicatore_LivelloS1 - #DeltaPortataPompaP3;
+	        IF ("DB001_Configurazione_In".In_AI_Indicatore_LivelloS1 <= 0.0) THEN
+	            "DB001_Configurazione_In".In_AI_Indicatore_LivelloS1 := 0.0;
+	        ELSE
+	            "DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer := "DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer + #DeltaPortataPompaP3;
+	            IF ("DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer >= 700.0) THEN
+	                "DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer := 700.0;
+	            END_IF;
+	            
+	        END_IF;
+	    END_IF;
+	    
+	    // Pompa P4
+	    IF "DB002_Configurazione_Out".Out_Teleruttore_Pompa_P4 THEN
+	        
+	        "DB001_Configurazione_In".In_AI_Indicatore_LivelloS2 := "DB001_Configurazione_In".In_AI_Indicatore_LivelloS2 - #DeltaPortataPompaP4;
+	        IF ("DB001_Configurazione_In".In_AI_Indicatore_LivelloS2 <= 0.0) THEN
+	            "DB001_Configurazione_In".In_AI_Indicatore_LivelloS2 := 0.0;
+	        ELSE
+	            "DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer := "DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer + #DeltaPortataPompaP4;
+	            IF ("DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer >= 700.0) THEN
+	                "DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer := 700.0;
+	            END_IF;
+	        END_IF;
+	    END_IF;
+	    
+	    // Pompa P5
+	    IF "DB002_Configurazione_Out".Out_Teleruttore_Pompa_P5 THEN
+	        "DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer := "DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer - #DeltaPortataPompaP5;
+	        IF ("DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer <= 0.0) THEN
+	            "DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer := 0.0;
+	        END_IF;
+	    END_IF;
+	    
+	    // Valvola
+	    IF "DB002_Configurazione_Out".Out_Teleruttore_Riscaldatore THEN
+	        "DB001_Configurazione_In".In_AI_Temperatura := "DB001_Configurazione_In".In_AI_Temperatura + #DeltaRampaRiscaldatore;
+	        IF ("DB001_Configurazione_In".In_AI_Temperatura >= 150.0) THEN
+	            "DB001_Configurazione_In".In_AI_Temperatura := 150.0;
+	        END_IF;
+	    END_IF;
+	    
+	    IF NOT "DB002_Configurazione_Out".Out_Teleruttore_Riscaldatore THEN
+	        "DB001_Configurazione_In".In_AI_Temperatura := "DB001_Configurazione_In".In_AI_Temperatura - #DeltaRampaRaffreddamento;
+	        IF ("DB001_Configurazione_In".In_AI_Temperatura <= "DB008_SIM".sim_MinTemperatura) THEN
+	            "DB001_Configurazione_In".In_AI_Temperatura := "DB008_SIM".sim_MinTemperatura;
+	        END_IF;
+	    END_IF;
+	    
+	    
+	    // RESET VALORI ANALOGICI
+	    IF "DB008_SIM".sim_Reset_Capacita_Serbatoio_S1 THEN
+	        "DB001_Configurazione_In".In_AI_Indicatore_LivelloS1 := 0;
+	    END_IF;
+	    
+	    IF "DB008_SIM".sim_Reset_Capacita_Serbatoio_S2 THEN
+	        "DB001_Configurazione_In".In_AI_Indicatore_LivelloS2 := 0;
+	    END_IF;
+	    
+	    IF "DB008_SIM".sim_Reset_Capacita_Serbatoio_Mixer THEN
+	        "DB001_Configurazione_In".In_AI_Indicatore_LivelloSMixer := 0;
+	    END_IF;
+	    
+	    IF "DB008_SIM".sim_Reset_Temperatura THEN
+	        "DB001_Configurazione_In".In_AI_Temperatura := "DB008_SIM".sim_MinTemperatura;
+	    END_IF;
+	    
+	END_IF;
+	
+	
+	
+END_FUNCTION
+

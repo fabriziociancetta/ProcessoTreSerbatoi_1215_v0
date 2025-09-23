@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V18" />
+  <SW.Blocks.GlobalDB ID="0">
+    <AttributeList>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+  <Section Name="Static">
+    <Member Name="Out_Spia_In_Marcia" Datatype="Bool">
+      <Comment>
+        <MultiLanguageText Lang="en-US">Out_Spia_In_Marcia</MultiLanguageText>
+      </Comment>
+    </Member>
+    <Member Name="Out_Spia_Emergenza" Datatype="Bool">
+      <Comment>
+        <MultiLanguageText Lang="en-US">Out_Spia_Emergenza</MultiLanguageText>
+      </Comment>
+    </Member>
+    <Member Name="Out_Teleruttore_Pompa_P1" Datatype="Bool">
+      <Comment>
+        <MultiLanguageText Lang="en-US">Out_Teleruttore_Pompa_P1</MultiLanguageText>
+      </Comment>
+    </Member>
+    <Member Name="Out_Teleruttore_Pompa_P2" Datatype="Bool">
+      <Comment>
+        <MultiLanguageText Lang="en-US">Out_Teleruttore_Pompa_P2</MultiLanguageText>
+      </Comment>
+    </Member>
+    <Member Name="Out_Teleruttore_Pompa_P3" Datatype="Bool">
+      <Comment>
+        <MultiLanguageText Lang="en-US">Out_Teleruttore_Pompa_P3</MultiLanguageText>
+      </Comment>
+    </Member>
+    <Member Name="Out_Teleruttore_Pompa_P4" Datatype="Bool">
+      <Comment>
+        <MultiLanguageText Lang="en-US">Out_Teleruttore_Pompa_P4</MultiLanguageText>
+      </Comment>
+    </Member>
+    <Member Name="Out_Teleruttore_Pompa_P5" Datatype="Bool">
+      <Comment>
+        <MultiLanguageText Lang="en-US">Out_Teleruttore_Pompa_P5</MultiLanguageText>
+      </Comment>
+    </Member>
+    <Member Name="Out_Teleruttore_Mixer" Datatype="Bool">
+      <Comment>
+        <MultiLanguageText Lang="en-US">Out_Teleruttore_Mixer</MultiLanguageText>
+      </Comment>
+    </Member>
+    <Member Name="Out_Teleruttore_Riscaldatore" Datatype="Bool">
+      <Comment>
+        <MultiLanguageText Lang="en-US">Out_Teleruttore_Riscaldatore</MultiLanguageText>
+      </Comment>
+    </Member>
+  </Section>
+</Sections></Interface>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <MemoryReserve>100</MemoryReserve>
+      <Name>DB002_Configurazione_Out</Name>
+      <Namespace />
+      <Number>3</Number>
+      <ProgrammingLanguage>DB</ProgrammingLanguage>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text />
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <MultilingualText ID="3" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="4" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text />
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+    </ObjectList>
+  </SW.Blocks.GlobalDB>
+</Document>
